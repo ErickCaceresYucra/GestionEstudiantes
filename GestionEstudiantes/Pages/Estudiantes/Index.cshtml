@@ -1,0 +1,210 @@
+﻿@page
+@model GestionEstudiantes.Pages.Estudiantes.IndexModel
+@{
+    ViewData["Title"] = "Gestión de Estudiantes";
+}
+
+<h2>Gestión de Estudiantes</h2>
+
+@if (!string.IsNullOrEmpty(Model.MensajeExito))
+{
+    <div class="alert alert-success">
+        @Model.MensajeExito
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.MensajeError))
+{
+    <div class="alert alert-danger">
+        @Model.MensajeError
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Agregar nuevo estudiante</h5>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <div class="row">
+                <div class="col-md-4">
+                    <label asp-for="NuevoEstudiante.Nombre" class="form-label"></label>
+                    <input asp-for="NuevoEstudiante.Nombre" class="form-control" />
+                    <span asp-validation-for="NuevoEstudiante.Nombre" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="NuevoEstudiante.Edad" class="form-label"></label>
+                    <input asp-for="NuevoEstudiante.Edad" class="form-control" type="number" />
+                    <span asp-validation-for="NuevoEstudiante.Edad" class="text-danger"></span>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="NuevoEstudiante.Promedio" class="form-label"></label>
+                    <input asp-for="NuevoEstudiante.Promedio" class="form-control" step="0.01" type="number" />
+                    <span asp-validation-for="NuevoEstudiante.Promedio" class="text-danger"></span>
+                </div>
+                <div class="col-md-2 align-self-end">
+                    <button type="submit" class="btn btn-primary">Agregar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" asp-page-handler="Filtrar">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input asp-for="FiltroNombre" class="form-control" placeholder="Nombre" />
+                </div>
+                <div class="col-md-2">
+                    <input asp-for="FiltroEdadMin" class="form-control" placeholder="Edad min" type="number" />
+                </div>
+                <div class="col-md-2">
+                    <input asp-for="FiltroEdadMax" class="form-control" placeholder="Edad max" type="number" />
+                </div>
+                <div class="col-md-2">
+                    <input asp-for="FiltroPromedioMin" class="form-control" placeholder="Promedio min" step="0.01" type="number" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary">Filtrar</button>
+                    <a class="btn btn-link" href="@Url.Page("./Index")">Limpiar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Lista de estudiantes (@Model.Estudiantes.Count estudiantes)</h5>
+    </div>
+    <div class="card-body">
+        @if (!Model.Estudiantes.Any())
+        {
+            <div class="alert alert-info">No hay estudiantes registrados.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Edad</th>
+                        <th>Promedio</th>
+                        <th>Categoría</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Estudiantes)
+                    {
+                        <tr>
+                            <td>@e.Id</td>
+                            <td>@e.Nombre</td>
+                            <td>@e.Edad</td>
+                            <td>@e.PromedioFormateado()</td>
+                            <td>@e.ObtenerCategoria()</td>
+                            <td>
+                                @if (e.EstaAprobado())
+                                {
+                                    <span class="badge bg-success">Aprobado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Reprobado</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@e.Id"
+                                          onsubmit="return confirm('¿Eliminar a @e.Nombre?')">
+                                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                    </form>
+
+                                    <form method="post" asp-page-handler="Editar" asp-route-id="@e.Id">
+                                        <button type="submit" class="btn btn-sm btn-primary">Editar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@if (Model.EstudianteEditando != null)
+{
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Editar estudiante</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="Actualizar">
+                <input type="hidden" asp-for="EstudianteEditando.Id" />
+                <div class="row">
+                    <div class="col-md-4">
+                        <label asp-for="EstudianteEditando.Nombre" class="form-label"></label>
+                        <input asp-for="EstudianteEditando.Nombre" class="form-control" />
+                        <span asp-validation-for="EstudianteEditando.Nombre" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="EstudianteEditando.Edad" class="form-label"></label>
+                        <input asp-for="EstudianteEditando.Edad" class="form-control" type="number" />
+                        <span asp-validation-for="EstudianteEditando.Edad" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="EstudianteEditando.Promedio" class="form-label"></label>
+                        <input asp-for="EstudianteEditando.Promedio" class="form-control" step="0.01" type="number" />
+                        <span asp-validation-for="EstudianteEditando.Promedio" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-2 align-self-end">
+                        <button type="submit" class="btn btn-success">Actualizar</button>
+                        <a asp-page="./Index" class="btn btn-link">Cancelar</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+
+@if (Model.Estadisticas != null && Model.Estudiantes.Any())
+{
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Estadísticas</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="alert alert-info">
+                        <strong>Total:</strong> @Model.Estadisticas.TotalEstudiantes
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="alert alert-success">
+                        <strong>Promedio general:</strong> @Model.Estadisticas.PromedioGeneral.ToString("F2")
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="alert alert-success">
+                        <strong>Aprobados:</strong> @Model.Estadisticas.Aprobados
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="alert alert-danger">
+                        <strong>Reprobados:</strong> @Model.Estadisticas.Reprobados
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
